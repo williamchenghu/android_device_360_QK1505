@@ -1,0 +1,21 @@
+# Binaries
+/system/bin/chargeonlymode                                              u:object_r:charger_exec:s0
+
+# Graphics Libs
+/(vendor|system/vendor)/lib(64)?/libadreno_app_profiles\.so            u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor)/lib(64)?/libgpudataproducer\.so                u:object_r:same_process_hal_file:s0
+
+# HALs (rebranded for 360 QK1505)
+/(vendor|system/vendor)/bin/hw/android\.hardware\.light-service\.360_qk1505                 u:object_r:hal_light_default_exec:s0
+/(vendor|system/vendor)/bin/hw/android\.hardware\.thermal@2\.0-service\.qti\.360_qk1505   u:object_r:hal_thermal_default_exec:s0
+
+# I/O
+/sys/devices(/platform)?/soc/[a-f0-9]+.sdhci/mmc_host/mmc[0-9]/mmc[0-9]:[a-f0-9]+/block/mmcblk[0-9]/queue/read_ahead_kb u:object_r:sysfs_mmc_host:s0
+/sys/devices/platform/soc/7824900.sdhci/mmc_host/mmc0/mmc0:0001/block/mmcblk0/queue/discard_max_bytes                   u:object_r:sysfs_mmc_host:s0
+
+# Legacy root dirs
+/firmware(/.*)?                                                         u:object_r:firmware_file:s0
+/persist(/.*)?                                                          u:object_r:mnt_vendor_file:s0
+
+# Vibrator
+/sys/module/qti_haptics/parameters/vmax_mv_override                     u:object_r:sysfs_vibrator:s0

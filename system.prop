@@ -1,0 +1,115 @@
+#
+# system.prop for 360 N4S Snapdragon (QK1505)
+#
+
+# Audio
+ro.config.media_vol_steps=25
+vendor.fastrpc.disable.adsprpcd_sensorspd.daemon=1
+
+# Bluetooth
+bluetooth.sco.disable_enhanced_connection=true
+
+# Charger
+ro.charger.enable_suspend=true
+
+# Console
+persist.vendor.console.silent.config=1
+
+# Disable MTE Async for system server
+arm64.memtag.process.system_server=off
+
+# Dexopt
+dalvik.vm.dex2oat64.enabled=true
+pm.dexopt.shared=quicken
+
+# Display
+debug.egl.hw=0
+debug.enable.sglscale=1
+debug.hwui.skia_atrace_enabled=false
+debug.mdpcomp.logs=0
+debug.renderengine.backend=skiaglthreaded
+debug.sf.hw=0
+debug.sf.latch_unsignaled=1
+debug.sf.recomputecrop=0
+dev.pm.dyn_samplingrate=1
+persist.demo.hdmirotationlock=false
+persist.hwc.mdpcomp.enable=true
+ro.egl.blobcache.multifile=true
+ro.egl.blobcache.multifile_limit=33554432
+vendor.display.enable_default_color_mode=1
+
+# Filesystem
+fs_mgr.overlayfs.prefer_cache_backing_storage=true
+
+# LMKD/PSI
+ro.lmk.kill_heaviest_task=true
+ro.lmk.use_psi=true
+ro.lmk.use_minfree_levels=false
+ro.lmk.thrashing_limit_decay=50
+ro.lmk.downgrade_pressure=30
+
+# Media
+av.debug.disable.pers.cache=1
+media.aac_51_output_enabled=true
+media.msm8956hw=0
+mmp.enable.3g2=true
+vendor.vidc.debug.level=0
+vendor.vidc.dec.downscalar_height=1088
+vendor.vidc.dec.downscalar_width=1920
+vendor.vidc.disable.split.mode=1
+vendor.vidc.enc.disable_bframes=1
+vendor.vidc.enc.disable.pq=true
+vendor.video.disable.ubwc=1
+vendor.mm.enable.qcom_parser=522911
+
+# Disable media transcoding
+persist.sys.fuse.transcode_user_control=true
+persist.sys.fuse.transcode_enabled=false
+
+# Perf
+ro.vendor.qti.sys.fw.bservice_enable=true
+
+# Qualcomm
+ro.vendor.qti.va_aosp.support=1
+
+# Recovery
+persist.vendor.recovery_update=false
+
+# ScalarConfig
+vendor.display.disable_scaler=1
+
+# Shutdown
+ro.build.shutdown_timeout=2
+
+# SurfaceFlinger
+debug.sf.use_phase_offsets_as_durations=1
+debug.sf.late.sf.duration=10500000
+debug.sf.late.app.duration=16600000
+debug.sf.early.sf.duration=16600000
+debug.sf.early.app.duration=16600000
+debug.sf.earlyGl.sf.duration=16600000
+debug.sf.earlyGl.app.duration=16600000
+debug.sf.enable_transaction_tracing=false
+debug.sf.predict_hwc_composition_strategy=0
+ro.surface_flinger.force_hwc_copy_for_virtual_displays=true
+ro.surface_flinger.max_frame_buffer_acquired_buffers=3
+ro.surface_flinger.max_virtual_display_dimension=4096
+
+# Time
+persist.backup.ntpServer=0.pool.ntp.org
+persist.timed.enable=true
+
+# Watchdog
+ro.hw_timeout_multiplier=12
+
+# Wi-Fi
+persist.mm.sta.enable=0
+
+# WFD
+persist.hwc.enable_vds=1
+
+# Wi-Fi-only spare device (no cellular radio)
+ro.radio.noril=yes
+
+# Zygote
+zygote.critical_window.minute=10

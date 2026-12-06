@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+    <!-- 360 N4S Snapdragon (QK1505) LineageOS 21 three-repo topology (zero hardware/xiaomi) -->
+    <project name="williamchenghu/android_device_360_QK1505"
+             path="device/360/QK1505"
+             remote="github"
+             revision="lineage-21.0" />
+    <project name="williamchenghu/android_kernel_360_QK1505"
+             path="kernel/360/QK1505"
+             remote="github"
+             revision="lineage-21.0" />
+    <project name="williamchenghu/proprietary_vendor_360_QK1505"
+             path="vendor/360/QK1505"
+             remote="github"
+             revision="lineage-21.0" />
+</manifest>

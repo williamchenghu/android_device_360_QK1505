@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Hardware keys: Volume rocker only (64); physical capacitive keys disabled during bring-up -->
+    <integer name="config_deviceHardwareKeys">64</integer>
+
+    <!-- RGB notification/battery LED capabilities -->
+    <integer name="config_deviceLightCapabilities">107</integer>
+
+    <!-- Button backlight disabled during bring-up -->
+    <integer name="config_deviceSupportsButtonBrightnessControl">0</integer>
+
+    <!-- LineageOS 21 Native Charging Control (rootless 80% cap + hardware bypass) -->
+    <bool name="config_chargingControlEnabled">true</bool>
+    <integer name="config_defaultChargingControlLimit">80</integer>
+</resources>

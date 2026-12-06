@@ -1,0 +1,16 @@
+# Audio
+audio_hal.in_period_size        u:object_r:vendor_audio_prop:s0
+
+# Bluetooth
+persist.vendor.bt.address       u:object_r:vendor_bluetooth_prop:s0
+
+# Graphics HAL
+ro.hardware.chipname            u:object_r:deprecated_soc_prop:s0 exact string
+
+# Perf
+vendor.target.init.complete     u:object_r:vendor_mpctl_prop:s0
+
+# Wi-Fi
+persist.sys.dynamic.nv          u:object_r:vendor_wifi_prop:s0
+persist.vendor.wlan             u:object_r:vendor_wifi_prop:s0
+vendor.wlan.                    u:object_r:vendor_wifi_prop:s0
