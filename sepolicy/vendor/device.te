@@ -1,4 +1,4 @@
 
 
 # Focaltech touch panel proc interface (/proc/touchpanel)
-type proc_touchpanel, proc_type, mlstrustedsubject;
+type proc_touchpanel, fs_type, proc_type;
