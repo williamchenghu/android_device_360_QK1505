@@ -36,9 +36,13 @@ TARGET_VENDOR_PROP := $(DEVICE_PATH)/vendor.prop
 # Kernel (Linux 4.9.337, appended DTB with dt_size=0)
 TARGET_KERNEL_CONFIG := qk1505_defconfig
 TARGET_KERNEL_SOURCE := kernel/360/QK1505
+# 4.9.337 links cleanly with ld.lld: the early-boot crash was CPU overclock +
+# under-reserved TZ memory (#29/#33/#35), not the linker. Keep LLVM_IAS=1:
+# GCC 4.9 binutils as cannot parse clang 17 DWARF5 output.
+TARGET_KERNEL_ADDITIONAL_FLAGS += LLVM_IAS=1
 TARGET_KERNEL_VERSION := 4.9
 BOARD_KERNEL_BASE := 0x80000000
-BOARD_KERNEL_CMDLINE := androidboot.hardware=qcom msm_rtb.filter=0x237 ehci-hcd.park=3 lpm_levels.sleep_disabled=1 androidboot.bootdevice=7824900.sdhci earlycon=msm_hsl_uart,0x78af000 loop.max_part=7 androidboot.usbconfigfs=true
+BOARD_KERNEL_CMDLINE := androidboot.hardware=qcom msm_rtb.filter=0x237 ehci-hcd.park=3 lpm_levels.sleep_disabled=1 androidboot.bootdevice=7824900.sdhci earlycon=msm_serial_dm,0x78af000 loop.max_part=7 androidboot.usbconfigfs=true lk2nd.pass-ramoops
 BOARD_KERNEL_CMDLINE += androidboot.boot_devices=soc/7824900.sdhci
 # Phase 2A initial bring-up (removed in Milestone 2B after SELinux audit)
 BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive

@@ -1,0 +1,20 @@
+# Copyright (c) 2026, The LineageOS Project
+#
+# QK1505 recovery USB init: bring up ConfigFS gadget adb on the
+# 7000000.dwc3 controller. AOSP recovery init.rc already creates
+# /config/usb_gadget/g1 and binds UDC ${sys.usb.controller} once
+# sys.usb.configfs=1 and sys.usb.ffs.ready=1; it only lacks the
+# per-device controller name and configfs enable (it defaults both off).
+
+on early-init
+    setprop sys.usb.configfs 1
+
+on init
+    # msm-dwc3 device-mode UDC (7000000.ssusb / 7000000.dwc3)
+    setprop sys.usb.controller "7000000.dwc3"
+
+on fs
+    # AOSP recovery init.rc mounts configfs at /config and creates g1
+    # on property sys.usb.configfs=1; start adbd once the function fs
+    # nodes exist.
+    setprop sys.usb.config adb
