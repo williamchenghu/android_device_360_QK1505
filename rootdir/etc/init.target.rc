@@ -30,8 +30,11 @@ on early-init
     write /proc/sys/kernel/sched_boost 1
 
 on fs
-    wait /dev/block/platform/soc/${ro.boot.bootdevice}
-    symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+    # QK1505: ueventd creates by-name symlinks directly under /dev/block/
+    # (no platform/soc path layer on this device). Point the legacy
+    # bootdevice alias at it for any consumer of the legacy path.
+    wait /dev/block/by-name/system
+    symlink /dev/block/by-name /dev/block/bootdevice
     mount_all /vendor/etc/fstab.qcom
 
     chown root system /mnt/vendor/persist
