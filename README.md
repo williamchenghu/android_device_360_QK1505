@@ -88,6 +88,7 @@ mkdir -p ~/android/lineage/.repo/local_manifests
 cp device/360/QK1505/local_manifests/qk1505.xml ~/android/lineage/.repo/local_manifests/
 cd ~/android/lineage
 source build/envsetup.sh
+device/360/QK1505/scripts/bootstrap.sh
 lunch lineage_QK1505-ap2a-userdebug
 m -j8 recoveryimage
 ```
