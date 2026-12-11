@@ -81,6 +81,8 @@ Tracked on [Execution Map: LineageOS 21 (Android 14) bring-up for 360 N4S (QK150
 
 ## Quick Start
 
+> **New here?** Follow [docs/BUILD-TO-FLASH.md](docs/BUILD-TO-FLASH.md) — the end-to-end guide from empty machine to flashed phone: host setup → `repo sync` → kernel expansion (`bootstrap.sh`) → build → artifact pull → AVB 1.0 signing → flashing → smoke test, with per-phase checkpoints. The steps below are the two most-used excerpts.
+
 ### 1. Sync into LineageOS 21 tree (`lineage-build`)
 
 ```bash
