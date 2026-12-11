@@ -61,6 +61,8 @@ rsync -avP -e "ssh -p 2222" chenghu@<vm-ip>:/home/chenghu/android/lineage/out/ta
 
 The stock V3.0.020 `aboot` rejects any image whose header has `dt_size != 0` and requires a DER `BootSignature` (AOSP test keypair, no NULL AlgorithmIdentifier). Never flash an unsigned `/recovery` image.
 
+**Where the keypair comes from:** the public AOSP `verity` test keypair (`verity.pk8` + `verity.x509.pem`, cert sha256 `8ad127abae8285b582ea36745f220ab8fe397ffb3b068df19ca22d122c7b3b86` — `sign-avb1.sh` warns if the cert sha differs from this pin). It is **not** in the LineageOS 21 tree (modern AOSP dropped AVB 1.0 keys). It ships in the lk2nd build tree used during Phase 0 ([#10](https://github.com/williamchenghu/android_device_360_QK1505/issues/10)): clone `lk2nd` at tag 23.1 and copy `certs/verity.*` into `~/qk1505-builds/certs/` once per host.
+
 ```bash
 cd ~/gitlocal/android_device_360_QK1505    # Omarchy clone of the device repo
 
