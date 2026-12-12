@@ -1,37 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    QK1505 (360 N4S Snapdragon, MSM8953) power profile.
+
+    Values from the live stock V3.0.020 framework-res.apk decode
+    (res/xml/power_profile.xml, Omarchy ~/Work/qk1505-stock-v3.0.020-configs/,
+    sha256 2f45d261b065808410424890ffed728ebfb9c87ccdbdbb7fc0b500f5494ff058),
+    re-keyed from the Android 6.0 names (cpu.speeds / cpu.active) to the
+    cluster-based names Android 14's PowerProfile reads. CPU speeds are the
+    7 stock Speed Bin 2 corners (652.8 MHz .. 2016 MHz) that match this
+    kernel's restored CPU table (the 2.15/2.21 GHz overclock corners are
+    gone). Keys the stock file did not carry keep Fairphone 3-derived
+    values (screen.display0, cpu.suspend, bluetooth.controller.voltage).
+-->
 <device name="Android">
-    <item name="screen.on.display0">63</item>
-    <item name="screen.full.display0">261</item>
-    <item name="wifi.on">0.1</item>
-    <item name="wifi.active">0.1</item>
-    <item name="wifi.scan">0.1</item>
+    <item name="screen.on.display0">45</item>
+    <item name="screen.full.display0">278</item>
+    <item name="wifi.on">0.7</item>
+    <item name="wifi.active">210</item>
+    <item name="wifi.scan">15</item>
+    <item name="bluetooth.active">37</item>
+    <item name="bluetooth.on">0.7</item>
+    <item name="dsp.audio">14.8</item>
+    <item name="dsp.video">112.5</item>
+    <item name="camera.flashlight">130</item>
+    <item name="camera.avg">254</item>
+    <item name="gps.on">65.2</item>
     <array name="cpu.clusters.cores">
         <value>8</value>
     </array>
     <array name="cpu.core_speeds.cluster0">
-        <value>652800</value> <!-- 653 MHz CPU speed -->
-        <value>1036800</value> <!-- 1036 MHz CPU speed -->
-        <value>1401600</value> <!-- 1401 MHz CPU speed -->
-        <value>1689600</value> <!-- 1689 MHz CPU speed -->
-        <value>1804800</value> <!-- 1804 MHz CPU speed -->
-        <value>1958400</value> <!-- 1958 MHz CPU speed -->
-        <value>2016000</value> <!-- 2016 MHz CPU speed -->
-        <value>2150400</value> <!-- 2150 MHz CPU speed -->
-        <value>2208000</value> <!-- 2208 MHz CPU speed -->
+        <value>652800</value>
+        <value>1036800</value>
+        <value>1401600</value>
+        <value>1689600</value>
+        <value>1843200</value>
+        <value>1958400</value>
+        <value>2016000</value>
     </array>
     <array name="cpu.core_power.cluster0">
-        <value>8.24</value> <!-- 653 MHz CPU speed -->
-        <value>20.2</value> <!-- 1036 MHz CPU speed -->
-        <value>28.57</value> <!-- 1401 MHz CPU speed -->
-        <value>51.23</value> <!-- 1689 MHz CPU speed -->
-        <value>62.6</value> <!-- 1804 MHz CPU speed -->
-        <value>70.2</value> <!-- 1958 MHz CPU speed -->
-        <value>73.6</value> <!-- 2016 MHz CPU speed -->
-        <value>78.1</value> <!-- 2150 MHz CPU speed -->
-        <value>82.2</value> <!-- 2208 MHz CPU speed -->
+        <value>7</value>
+        <value>35</value>
+        <value>55</value>
+        <value>81</value>
+        <value>90</value>
+        <value>105</value>
+        <value>114</value>
     </array>
     <item name="cpu.suspend">1.6</item>
-    <item name="cpu.idle">1.6</item>
-    <item name="battery.capacity">5000</item>
+    <item name="cpu.idle">4.5</item>
+    <item name="battery.capacity">5065</item>
     <item name="bluetooth.controller.voltage">3300</item>
 </device>
