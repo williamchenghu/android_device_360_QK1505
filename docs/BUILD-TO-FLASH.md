@@ -41,6 +41,8 @@ lunch lineage_QK1505-ap2a-userdebug
 m -j8 recoveryimage        # recovery only; drop the arg and use m -j8 for the full OTA set
 ```
 
+**VM host constraint**: `lineage-build` is an amd64 guest under **Rosetta** on an ARM64 kernel, and Rosetta silently ignores `mmap(MAP_32BIT)` (a probe map lands at `0x7ffff091000`). ART enforces its required sub-4 GiB heap for `dex2oat` (32-bit compressed refs) through that flag, so `dex2oatd64` aborts deterministically with `ObjPtr::Encode` DCHECK `ref <= 0xFFFFFFFFU` ([#23](https://github.com/williamchenghu/android_device_360_QK1505/issues/23)). Build with `WITH_DEXPREOPT=false` — the environment wins over `board_config.mk`'s `WITH_DEXPREOPT ?= true`; ART's on-device `odrefresh` compiles the boot classpath on first boot instead (slower first boot, no correctness impact). **Never** use `USE_DEX2OAT_DEBUG=false`: release `dex2oat` would silently emit corrupt artifacts rather than aborting.
+
 **Checkpoints** (each one is a hard gate):
 
 1. `bootstrap.sh` ends with `done: QK1505 kernel tree ready (tree 50ba6f109d3039e5a4fa831c3b1df3394c5b949b)` — the post-cull pin. If it names any other sha, stop; the patches or baseline moved.
@@ -114,4 +116,5 @@ fastboot boot ~/qk1505-builds/recovery-signed.img   # ephemeral boot; boots the 
 | `bootstrap.sh: … apply.sh not found` | `repo sync` ran without `local_manifests/qk1505.xml` in place |
 | apply stops at tree-pin mismatch | baseline or patch drift; see kernel PROVENANCE, do not force |
 | `m` fails early in kernel build | re-run `bootstrap.sh` (a `repo sync` reset the kernel to patch-stack form) |
+| `dex2oatd64` aborts with `ObjPtr::Encode` DCHECK (`ref <= 0xFFFFFFFFU`) | `WITH_DEXPREOPT=false` not set — see the Phase B VM host constraint |
 | aboot refuses recovery (`dt_size` / signature) | re-run Phase D verify; never flash the unsigned image |
