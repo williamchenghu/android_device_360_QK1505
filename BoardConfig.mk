@@ -48,6 +48,12 @@ BOARD_KERNEL_CMDLINE += androidboot.boot_devices=soc/7824900.sdhci
 BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
 BOARD_KERNEL_IMAGE_NAME := Image.gz-dtb
 BOARD_KERNEL_PAGESIZE := 2048
+# No vendor partition: install kernel modules into the system staging root.
+# Without this, vendor/lineage/build/tasks/kernel.mk appends prefix-less
+# lib/modules/* entries to the systemimage file list while staging the modules
+# under system/vendor/lib/modules, so build_image fails on
+# system/lib/modules/diagchar.ko (#47).
+NEED_KERNEL_MODULE_SYSTEM := true
 BOARD_MKBOOTIMG_ARGS := --ramdisk_offset 0x01000000 --tags_offset 0x00000100
 
 # Audio
