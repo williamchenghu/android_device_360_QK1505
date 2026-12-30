@@ -91,7 +91,8 @@ Hard safety locks (violating any of these can brick the device — details in th
 4. No GPT repartitioning; `/vendor` folds into `/system/vendor`.
 
 ```bash
-# phone in lk2nd fastboot (Vol-Up + Power from lk2nd, or fastboot from a booted recovery)
+# phone in lk2nd fastboot: force power off (hold Power ~10 s) → hold Vol-Down while pressing Power.
+# (Vol-Up + Power is the Lineage Recovery combo; it never reaches lk2nd.)
 fastboot devices                                    # must list the device before anything else
 fastboot flash recovery ~/qk1505-builds/recovery-signed.img
 fastboot reboot
