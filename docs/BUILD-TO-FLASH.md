@@ -37,17 +37,17 @@ device/360/QK1505/scripts/bootstrap.sh
 # 2. Pick the target
 lunch lineage_QK1505-ap2a-userdebug
 
-# 3. Build
-m -j8 recoveryimage        # recovery only; drop the arg and use m -j8 for the full OTA set
+# 3. Build (WITH_DEXPREOPT=false is mandatory under Rosetta — see constraint below)
+WITH_DEXPREOPT=false m -j8 bootimage        # kernel/boot only; or: bootimage systemimage recoveryimage
 ```
 
 **VM host constraint**: `lineage-build` is an amd64 guest under **Rosetta** on an ARM64 kernel, and Rosetta silently ignores `mmap(MAP_32BIT)` (a probe map lands at `0x7ffff091000`). ART enforces its required sub-4 GiB heap for `dex2oat` (32-bit compressed refs) through that flag, so `dex2oatd64` aborts deterministically with `ObjPtr::Encode` DCHECK `ref <= 0xFFFFFFFFU` ([#23](https://github.com/williamchenghu/android_device_360_QK1505/issues/23)). Build with `WITH_DEXPREOPT=false` — the environment wins over `board_config.mk`'s `WITH_DEXPREOPT ?= true`; ART's on-device `odrefresh` compiles the boot classpath on first boot instead (slower first boot, no correctness impact). **Never** use `USE_DEX2OAT_DEBUG=false`: release `dex2oat` would silently emit corrupt artifacts rather than aborting.
 
 **Checkpoints** (each one is a hard gate):
 
-1. `bootstrap.sh` ends with `done: QK1505 kernel tree ready (tree 50ba6f109d3039e5a4fa831c3b1df3394c5b949b)` — the post-cull pin. If it names any other sha, stop; the patches or baseline moved.
+1. `bootstrap.sh` ends with `done: QK1505 kernel tree ready (tree <sha>)` matching `TREE_AFTER_CULL` in the kernel repo's [PROVENANCE.md](https://github.com/williamchenghu/android_kernel_360_QK1505/blob/lineage-21.0/PROVENANCE.md). If `apply.sh` aborts on a pin mismatch, stop; the patches or baseline moved.
 2. Build exits 0 (`echo $?`).
-3. Image sanity: `out/target/product/QK1505/recovery.img` exists, and the kernel `out/.../obj/KERNEL_OBJ/arch/arm64/boot/Image.gz-dtb` is present (appended DTB, not a separate QCDT table).
+3. Image sanity: `out/target/product/QK1505/boot.img` (`< 63.5 MiB`) / `recovery.img` / `system.img` (`< 3.0 GiB`) exist, and `out/.../obj/KERNEL_OBJ/arch/arm64/boot/Image.gz-dtb` is present (appended DTB, `dt_size=0`).
 
 Kernel internals — baseline fetch, bundle fallback if zeelog/mido ever vanishes, patch list, all tree pins: see the kernel [README + PROVENANCE](https://github.com/williamchenghu/android_kernel_360_QK1505/blob/lineage-21.0/README.md).
 
@@ -71,50 +71,60 @@ cd ~/gitlocal/android_device_360_QK1505    # Omarchy clone of the device repo
 # 0. self-test the signer once per host
 ./scripts/sign-avb1.sh --self-test
 
-# 1. sign
-./scripts/sign-avb1.sh -t /recovery -k ~/qk1505-builds/certs/verity.pk8 \
+# 1. sign (-t /boot for boot.img, -t /recovery for recovery.img)
+./scripts/sign-avb1.sh -t /boot -k ~/qk1505-builds/certs/verity.pk8 \
   -c ~/qk1505-builds/certs/verity.x509.pem \
-  ~/qk1505-builds/recovery.img ~/qk1505-builds/recovery-signed.img
+  ~/qk1505-builds/boot.img ~/qk1505-builds/boot-signed.img
 
 # 2. verify before it goes anywhere near the phone
-./scripts/sign-avb1.sh --verify -t /recovery -c ~/qk1505-builds/certs/verity.x509.pem \
-  ~/qk1505-builds/recovery-signed.img
+./scripts/sign-avb1.sh --verify -t /boot -c ~/qk1505-builds/certs/verity.x509.pem \
+  ~/qk1505-builds/boot-signed.img
 ```
 
 ## Phase E — Flash (hardware, Omarchy only)
 
 Hard safety locks (violating any of these can brick the device — details in the top-level README):
 
-1. `lk2nd 23.1` stays at `/boot` offset `0..512 KiB`; `boot.img` must stay **< 63.5 MiB**, flashed only via `fastboot flash boot`.
+1. `lk2nd 23.1` stays at `/boot` offset `0..512 KiB`; `boot.img` must stay **< 63.5 MiB**, flashed **only via `lk2nd` fastboot** (`fastboot getvar product` **must** report `lk2nd-msm8953` — never flash `/boot` from stock Yulong ABOOT `MSM8953`).
 2. Touchscreen lock: `FTS_AUTO_UPGRADE_EN 0` / `FTS_GESTURE_EN 0` (enforced in the kernel patches; `apply.sh` tree pin guarantees them).
 3. `dt_size=0` on every boot/recovery image (guaranteed by build + asserted by `sign-avb1.sh`).
 4. No GPT repartitioning; `/vendor` folds into `/system/vendor`.
+5. Never read `/sys/kernel/debug/gpio` on Linux 4.9 (triggers an instant kernel panic).
 
 ```bash
-# phone in lk2nd fastboot (Vol-Up + Power from lk2nd, or fastboot from a booted recovery)
-fastboot devices                                    # must list the device before anything else
-fastboot flash recovery ~/qk1505-builds/recovery-signed.img
+# Enter lk2nd fastboot hands-free from booted Android/recovery (kernel patch 0016+),
+# or hold Volume Down at the lk2nd splash screen:
+adb reboot bootloader
+
+fastboot devices                                    # must list the device
+fastboot getvar product                             # MUST return: product: lk2nd-msm8953
+fastboot flash boot ~/qk1505-builds/boot-signed.img # auto-writes at /boot+512 KiB
+# Optional: fastboot flash system ~/qk1505-builds/system.img
+# Optional: fastboot flash recovery ~/qk1505-builds/recovery-signed.img
 fastboot reboot
 ```
 
-Optional pre-flash sanity (no permanent write):
+Optional pre-flash sanity & post-crash diagnostics:
 
 ```bash
-fastboot boot ~/qk1505-builds/recovery-signed.img   # ephemeral boot; boots the new recovery once
+fastboot boot ~/qk1505-builds/boot-signed.img       # ephemeral one-shot boot without writing flash
+fastboot oem ramoops console                        # dump persistent kernel console from previous boot (512 KiB @ 0xbfe80000)
 ```
 
 ## Phase F — Smoke test
 
-1. Boots to LineageOS Recovery UI.
-2. Recovery log: `adb shell cat /tmp/recovery.log` — no panel/touch/charging errors.
-3. Apply an OTA-style zip from sideload as the acceptance action.
+1. **Android**: Boots to LineageOS 21 launcher (`adb shell getprop sys.boot_completed` = `1`, `MemTotal` ~`3.6 GiB`), display + PWM brightness + pitch-black lock screen, Wi-Fi, Bluetooth A2DP, loudspeaker audio, `venus` HW codec, and `adb reboot bootloader` → `lk2nd 23.1` round-trip.
+2. **Recovery**: Boots to LineageOS Recovery UI; `adb shell cat /tmp/recovery.log` shows no panel/touch/charging errors.
 
 ## Troubleshooting quick hits
 
 | Symptom | First check |
 | --- | --- |
 | `bootstrap.sh: … apply.sh not found` | `repo sync` ran without `local_manifests/qk1505.xml` in place |
+| `ninja: 'Android.bp', needed by 'out/soong/build...ninja', missing` | Restore top-level symlink `ln -sf build/soong/root.bp Android.bp` in `~/android/lineage` and remove stale `out/soong/build*.ninja` |
 | apply stops at tree-pin mismatch | baseline or patch drift; see kernel PROVENANCE, do not force |
 | `m` fails early in kernel build | re-run `bootstrap.sh` (a `repo sync` reset the kernel to patch-stack form) |
 | `dex2oatd64` aborts with `ObjPtr::Encode` DCHECK (`ref <= 0xFFFFFFFFU`) | `WITH_DEXPREOPT=false` not set — see the Phase B VM host constraint |
-| aboot refuses recovery (`dt_size` / signature) | re-run Phase D verify; never flash the unsigned image |
+| `fastboot getvar product` says `MSM8953` (`version:REFRESH`) | You are in stock Yulong ABOOT, NOT `lk2nd` — **do not flash `/boot`**; stock ABOOT lacks `fastboot reboot`/`continue`, so long-press Power to exit |
+| Kernel crash / boot hang | Enter `lk2nd` fastboot and run `fastboot oem ramoops console` to pull the last boot's kernel log |
+| aboot refuses boot/recovery (`dt_size` / signature) | re-run Phase D verify; never flash an unsigned image |
