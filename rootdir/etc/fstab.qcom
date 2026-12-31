@@ -1,12 +1,12 @@
 # Android fstab file for 360 N4S Snapdragon (QK1505)
 # Stock GPT untouched: /vendor is folded into /system/vendor (no /cust partition).
-# Phase 2A: /data is unencrypted ext4 (FBE evaluated in Milestone 2B).
+# Phase 2B: ext4 File-Based Encryption (aes-256-xts + aes-256-cts filenames).
 
 #<src>                                              <mnt_point>            <type>  <mnt_flags and options>                                            <fs_mgr_flags>
 /dev/block/by-name/boot                  /boot                  emmc    defaults                                                           defaults
 /dev/block/by-name/recovery              /recovery              emmc    defaults                                                           defaults
 /dev/block/by-name/system                           /system                ext4    ro                                                                 wait,first_stage_mount
-/dev/block/by-name/userdata              /data                  ext4    nosuid,nodev,noatime,barrier=1,noauto_da_alloc                     wait,check,quota,formattable,reservedsize=128M
+/dev/block/by-name/userdata              /data                  ext4    nosuid,nodev,noatime,barrier=1,noauto_da_alloc                     wait,check,fileencryption=aes-256-xts,quota,formattable,reservedsize=128M
 /dev/block/by-name/cache                 /cache                 ext4    nosuid,nodev,noatime                                               wait,formattable,check
 /dev/block/by-name/persist               /mnt/vendor/persist    ext4    nosuid,nodev,barrier=1,no_sehash_xattr                             wait
 /dev/block/by-name/dsp                   /vendor/dsp            ext4    ro,nosuid,nodev,barrier=1,context=u:object_r:adsprpcd_file:s0      wait

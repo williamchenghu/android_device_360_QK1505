@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Core handheld features omitted by full_base.mk (replacing handheld_core_hardware.xml
+     without declaring stripped camera, GPS/location, or telecom features). -->
+<permissions>
+    <feature name="android.hardware.microphone" />
+    <feature name="android.hardware.security.model.compatible" />
+    <feature name="android.software.cant_save_state" />
+    <feature name="android.software.home_screen" />
+    <feature name="android.software.input_methods" />
+</permissions>
