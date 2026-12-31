@@ -31,7 +31,7 @@ Source-built, pure **LineageOS 21 (Android 14, Linux 4.9.337)** bring-up for the
 | [`williamchenghu/android_kernel_360_QK1505`](https://github.com/williamchenghu/android_kernel_360_QK1505) | `lineage-21.0` | Patch-stack Linux `4.9.337` kernel (`apply.sh` + `patches/0001..0016` over pinned `zeelog/android_kernel_xiaomi_mido@f530a4353` with tree-SHA verification & `PROVENANCE.md`) |
 | [`williamchenghu/proprietary_vendor_360_QK1505`](https://github.com/williamchenghu/proprietary_vendor_360_QK1505) | `lineage-21.0` | Stripped Fairphone 3 Android 13 (`2024-08-05`) + CAF `LA.UM.9.6.2` + stock QK1505 `6.0.020` OEM-signed `a506_zap.*` blobs (`257` files, `79.02 MiB`) + `PROVENANCE.md` |
 
-- **`[MBP]` Build Host**: Apple Silicon MacBook Pro running OrbStack `amd64` VM `lineage-build` (Ubuntu Jammy via Rosetta 2, `~/android/lineage`, `WITH_DEXPREOPT=false m -j8`, `ccache 50G`, SSH artifact pull on port `2222`).
+- **`[MBP]` Build Host**: Apple Silicon MacBook Pro running OrbStack `amd64` VM `lineage-build` (Ubuntu Jammy via Rosetta 2, `~/android/lineage`, `WITH_DEXPREOPT=false m -j8`, `ccache 50G`). **Human-operated only** — agents on Omarchy must **never** SSH into MBP; provide exact build commands for the human to run on MBP and relay the built images to Omarchy.
 - **`[Omarchy]` Flashing & Dev Host**: Omarchy Linux laptop handling USB `adb` / `fastboot` / EDL `9008`, stock config pulls, AVB 1.0 signing (`boot.img` & `recovery.img`), hardware smoke/soak verification, and GitHub PRs.
 
 ---
@@ -73,7 +73,7 @@ All `adb` / `fastboot` commands run on **`[Omarchy]`** (USB-cabled to the phone)
 
 - **Planning Map**: [LineageOS porting blueprint for 360 N4S (QK1505)](https://github.com/williamchenghu/android_device_360_QK1505/issues/1) — **All 13 planning, research, and hardware-verification tickets closed**.
   - Verified DIY EDL `05c6:9008` cable, MSM8953 Firehose programmer, 44-file SHA-256-verified EDL safety backup, AVB 1.0 `GREEN` boot signing, and reversible `lk2nd 23.1` chainload on physical `1505-A02` ([issue #10](https://github.com/williamchenghu/android_device_360_QK1505/issues/10)).
-  - Provisioned and verified `lineage-build` OrbStack `amd64` VM with shallow `lineage-21.0` sync and LAN SSH pull ([issue #12](https://github.com/williamchenghu/android_device_360_QK1505/issues/12)).
+  - Provisioned and verified `lineage-build` OrbStack `amd64` VM with shallow `lineage-21.0` sync ([issue #12](https://github.com/williamchenghu/android_device_360_QK1505/issues/12)).
 - **Synthesized Specification**: [Spec: Pure LineageOS 21 (Android 14) bring-up for 360 N4S Snapdragon (QK1505)](https://github.com/williamchenghu/android_device_360_QK1505/issues/15).
 
 ### Active Execution Roadmap (Waves 0–5)
@@ -103,7 +103,7 @@ Tracked on [Execution Map: LineageOS 21 (Android 14) bring-up for 360 N4S (QK150
 
 ## Quick Start
 
-> **New here?** Follow [docs/BUILD-TO-FLASH.md](docs/BUILD-TO-FLASH.md) — the end-to-end guide from empty machine to flashed phone: host setup → `repo sync` → kernel expansion (`bootstrap.sh`) → build → artifact pull → AVB 1.0 signing → flashing → smoke test, with per-phase checkpoints. The steps below are the two most-used excerpts.
+> **New here?** Follow [docs/BUILD-TO-FLASH.md](docs/BUILD-TO-FLASH.md) — the end-to-end guide from empty machine to flashed phone: host setup → `repo sync` → kernel expansion (`bootstrap.sh`) → build → artifact relay → AVB 1.0 signing → flashing → smoke test, with per-phase checkpoints. The steps below are the two most-used excerpts.
 
 ### 1. Sync & build on `lineage-build` (`[MBP]`)
 

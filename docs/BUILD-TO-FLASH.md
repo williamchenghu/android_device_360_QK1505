@@ -1,15 +1,15 @@
 # QK1505 Build-to-Flash — End-to-End Guide
 
-One home for the full chain: empty machine → synced tree → kernel expansion → recovery build → artifact pull → AVB 1.0 signing → flashing → smoke test. It links out instead of duplicating: kernel mechanics live in the [kernel repo README](https://github.com/williamchenghu/android_kernel_360_QK1505/blob/lineage-21.0/README.md), provenance pins in its [PROVENANCE.md](https://github.com/williamchenghu/android_kernel_360_QK1505/blob/lineage-21.0/PROVENANCE.md), signing options in `scripts/sign-avb1.sh --help`.
+One home for the full chain: empty machine → synced tree → kernel expansion → build → artifact relay → AVB 1.0 signing → flashing → smoke test. It links out instead of duplicating: kernel mechanics live in the [kernel repo README](https://github.com/williamchenghu/android_kernel_360_QK1505/blob/lineage-21.0/README.md), provenance pins in its [PROVENANCE.md](https://github.com/williamchenghu/android_kernel_360_QK1505/blob/lineage-21.0/PROVENANCE.md), signing options in `scripts/sign-avb1.sh --help`.
 
 ## Who does what, where
 
 | Host | Role | Commands used |
 | --- | --- | --- |
-| **[MBP] `lineage-build`** (OrbStack amd64 VM, Ubuntu Jammy, `~/android/lineage`) | Full LineageOS build | `repo sync`, `bootstrap.sh`, `lunch`, `m` |
-| **[Omarchy]** (Linux laptop, USB to the phone) | Sign, flash, device smoke tests | `scp`/`rsync` pull, `sign-avb1.sh`, `fastboot` |
+| **[MBP] `lineage-build`** (OrbStack amd64 VM, Ubuntu Jammy, `~/android/lineage`) | Full LineageOS build (human-operated only) | `repo sync`, `bootstrap.sh`, `lunch`, `m` |
+| **[Omarchy]** (Linux laptop, USB to the phone) | Sign, flash, device smoke tests | receive relayed artifacts, `sign-avb1.sh`, `fastboot` |
 
-Never run `fastboot`/`adb` from the Mac — the phone is cabled to Omarchy.
+Never run `fastboot`/`adb` from the Mac (the phone is cabled to Omarchy), and **never SSH into MBP from Omarchy** (the human runs all MBP builds directly and relays artifacts to Omarchy).
 
 ## Phase A — One-time host setup (skip if `~/android/lineage` already synced)
 
@@ -51,13 +51,9 @@ WITH_DEXPREOPT=false m -j8 bootimage        # kernel/boot only; or: bootimage sy
 
 Kernel internals — baseline fetch, bundle fallback if zeelog/mido ever vanishes, patch list, all tree pins: see the kernel [README + PROVENANCE](https://github.com/williamchenghu/android_kernel_360_QK1505/blob/lineage-21.0/README.md).
 
-## Phase C — Pull the artifact to Omarchy
+## Phase C — Relay the artifacts from MBP to Omarchy
 
-```bash
-# on Omarchy (pull from the VM; port 2222 per repo topology docs)
-mkdir -p ~/qk1505-builds
-rsync -avP -e "ssh -p 2222" chenghu@<vm-ip>:/home/chenghu/android/lineage/out/target/product/QK1505/recovery.img ~/qk1505-builds/recovery.img
-```
+**Agents on Omarchy must never SSH into MBP.** Have the human run the Phase B build commands directly on MBP (`lineage-build`) and relay the built images (`out/target/product/QK1505/{boot,system,recovery}.img`) to Omarchy (`~/Downloads/` or `~/qk1505-builds/`).
 
 ## Phase D — Sign (AVB 1.0, stock locked aboot requires it)
 
