@@ -1,0 +1,2 @@
+# Silence benign mkswap CAP_KILL audit noise on Linux 4.9
+dontaudit toolbox self:capability kill;

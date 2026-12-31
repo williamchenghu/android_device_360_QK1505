@@ -5,3 +5,9 @@
 # DPM
 persist.vendor.dpm.feature=1
 persist.vendor.dpm.loglevel=0
+
+# Recovery / userdebug adbd: kept in system_ext.prop (loaded by core init,
+# after ADDITIONAL_SYSTEM_PROPERTIES in recovery prop.default) so userdebug
+# recovery allows adb without the on-screen RSA dialog while avoiding a
+# vendor_init build_prop SELinux denial on normal Android boot.
+ro.adb.secure=0

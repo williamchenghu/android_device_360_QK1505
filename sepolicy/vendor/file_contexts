@@ -17,5 +17,10 @@
 /firmware(/.*)?                                                         u:object_r:firmware_file:s0
 /persist(/.*)?                                                          u:object_r:mnt_vendor_file:s0
 
+# ODM configs under folded vendor (TARGET_COPY_OUT_VENDOR := system/vendor)
+# plat_file_contexts only matches /(odm|vendor/odm)/etc(/.*)?, leaving
+# /system/vendor/odm/etc/{passwd,group,build.prop} labeled vendor_file.
+/system/vendor/odm/etc(/.*)?                                            u:object_r:vendor_configs_file:s0
+
 # Vibrator
 /sys/module/qti_haptics/parameters/vmax_mv_override                     u:object_r:sysfs_vibrator:s0
