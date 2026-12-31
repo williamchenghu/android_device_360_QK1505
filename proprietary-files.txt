@@ -154,11 +154,11 @@ vendor/lib64/libtinyxml2_1.so|ff32deb110acb02cb5def5f3404f9064c1276483
 vendor/lib/hw/vulkan.adreno.so|d8605174a447fe05976ed195318797f73a943ed5
 vendor/lib64/hw/vulkan.adreno.so|242ba0af54ad1467998c8df1345b85d568889a4a
 
-# Graphics firmware - from Daisy 10/QKQ1.191002.002/V11.0.21.0.QDLMIXM
+# Graphics firmware - from stock QK1505 6.0.020 (QIKU360 / General QPSA attestation CA1)
 vendor/firmware/a506_zap.b00|c45a7b34456844f5deb73e2dce79cbfcfb9ae71c
-vendor/firmware/a506_zap.b01|374b5c4a2212b2636d5dfc2deda66b56b6bf2d03
+vendor/firmware/a506_zap.b01|dd3e8b5e0ec0c9084dec8b2e2fb10b19e14657c4
 vendor/firmware/a506_zap.b02|b79957c47f0a6757ac1d721dbe06551508454634
-vendor/firmware/a506_zap.mdt|621df918f1d6ef0a0c3fe25c8f6a58d56af4b26a
+vendor/firmware/a506_zap.mdt|b685d97a43d3195aa3eae213a1c6047fbaa7cded
 
 # Graphics firmware - from LA.UM.9.6.2.r1-04200-89xx.0
 vendor/firmware/a530_pfp.fw|35b72dce880191ff087af2524205afce40ea8c97
